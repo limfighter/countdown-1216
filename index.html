@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>전역 카운트다운</title>
+  <style>
+    :root { color-scheme: light dark; --bg: #0f172a; --card: #1e293b; --fg: #f8fafc; --muted: #94a3b8; --accent: #f59e0b; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+           background: var(--bg); color: var(--fg); font-family: system-ui, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; padding: 16px; }
+    main { width: 100%; max-width: 560px; text-align: center; }
+    .dday { font-size: clamp(3rem, 18vw, 6rem); font-weight: 800; color: var(--accent); letter-spacing: -0.02em; margin: 0; }
+    .sub { color: var(--muted); margin: 4px 0 24px; font-size: 1rem; }
+    .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .cell { background: var(--card); border-radius: 12px; padding: 14px 4px; }
+    .num { font-size: clamp(1.6rem, 8vw, 2.6rem); font-weight: 700; font-variant-numeric: tabular-nums; }
+    .unit { color: var(--muted); font-size: 0.85rem; margin-top: 4px; }
+    .done { font-size: 1.4rem; margin-top: 20px; }
+    @media (max-width: 340px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="dday" id="dday">D-?</p>
+    <p class="sub" id="target">전역까지</p>
+    <div class="grid" aria-live="polite">
+      <div class="cell"><div class="num" id="days">-</div><div class="unit">일</div></div>
+      <div class="cell"><div class="num" id="hours">--</div><div class="unit">시간</div></div>
+      <div class="cell"><div class="num" id="minutes">--</div><div class="unit">분</div></div>
+      <div class="cell"><div class="num" id="seconds">--</div><div class="unit">초</div></div>
+    </div>
+    <p class="done" id="done" hidden>전역을 축하해요! 🎉</p>
+  </main>
+  <script src="countdown.js"></script>
+  <script>
+    (function () {
+      var C = window.Countdown;
+      var $ = function (id) { return document.getElementById(id); };
+      $('target').textContent = '전역까지 (KST 2026-12-16 00:00)';
+      function tick() {
+        var now = Date.now();
+        var r = C.remaining(now, C.targetMs);
+        $('dday').textContent = C.dDayLabel(now, C.targetMs);
+        $('days').textContent = r.days;
+        $('hours').textContent = C.pad2(r.hours);
+        $('minutes').textContent = C.pad2(r.minutes);
+        $('seconds').textContent = C.pad2(r.seconds);
+        $('done').hidden = !r.done;
+      }
+      tick();
+      setInterval(tick, 1000);
+    })();
+  </script>
+</body>
+</html>
